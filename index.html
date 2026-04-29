@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notes Simplifier</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+}
+
+.container {
+  width: 90%;
+  max-width: 900px;
+  backdrop-filter: blur(15px);
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 25px;
+  color: white;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 5px;
+}
+
+.subtitle {
+  text-align: center;
+  font-size: 14px;
+  opacity: 0.8;
+  margin-bottom: 20px;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.mode-btn {
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: none;
+  cursor: pointer;
+  background: rgba(255,255,255,0.2);
+  color: white;
+  transition: 0.3s;
+}
+
+.mode-btn:hover {
+  background: white;
+  color: black;
+}
+
+.mode-btn.active {
+  background: white;
+  color: black;
+  font-weight: bold;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+textarea {
+  width: 100%;
+  height: 200px;
+  border-radius: 15px;
+  border: none;
+  padding: 15px;
+  resize: none;
+  outline: none;
+}
+
+.output {
+  height: 200px;
+  border-radius: 15px;
+  padding: 15px;
+  background: rgba(255,255,255,0.2);
+  overflow-y: auto;
+}
+
+.buttons {
+  margin-top: 15px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+button.main {
+  padding: 10px 20px;
+  border-radius: 25px;
+  border: none;
+  cursor: pointer;
+  background: white;
+  color: black;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+button.main:hover {
+  transform: scale(1.05);
+}
+
+@media(max-width: 700px){
+  .panels {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>✨ Notes Simplifier</h1>
+  <p class="subtitle">Turn long notes into smart summaries instantly</p>
+
+  <div class="toolbar">
+    <button class="mode-btn active" onclick="setMode('summary')">Summary</button>
+    <button class="mode-btn" onclick="setMode('bullets')">Bullets</button>
+    <button class="mode-btn" onclick="setMode('simple')">Simple</button>
+  </div>
+
+  <div class="panels">
+    <textarea id="input" placeholder="Paste your notes here..."></textarea>
+    <div id="output" class="output">✨ Output will appear here...</div>
+  </div>
+
+  <div class="buttons">
+    <button class="main" onclick="simplify()">Simplify</button>
+    <button class="main" onclick="copyText()">Copy</button>
+  </div>
+</div>
+
+<script>
+let mode = "summary";
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function simplify() {
+  const text = document.getElementById("input").value;
+  const output = document.getElementById("output");
+
+  if (!text) {
+    output.innerText = "⚠️ Please enter some notes";
+    return;
+  }
+
+  // Dummy output (replace with API later)
+  if(mode === "summary"){
+    output.innerText = "📌 Summary: " + text.slice(0, 100) + "...";
+  } else if(mode === "bullets"){
+    output.innerText = "• " + text.split(".").join("\n• ");
+  } else {
+    output.innerText = "💡 Simple: " + text;
+  }
+}
+
+function copyText(){
+  navigator.clipboard.writeText(document.getElementById("output").innerText);
+}
+</script>
+
+</body>
+</html>
