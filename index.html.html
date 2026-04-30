@@ -1,0 +1,187 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .container { padding: 1.5rem 0; max-width: 680px; }
+  .header { margin-bottom: 1.5rem; }
+  .header h2 { font-size: 18px; font-weight: 500; color: var(--color-text-primary); }
+  .header p { font-size: 13px; color: var(--color-text-secondary); margin-top: 4px; }
+  .toolbar { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .mode-btn {
+    font-size: 12px; padding: 5px 12px; border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-secondary); background: transparent;
+    color: var(--color-text-secondary); cursor: pointer; transition: all 0.15s;
+    font-family: var(--font-sans);
+  }
+  .mode-btn:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+  .mode-btn.active {
+    background: var(--color-text-primary); color: var(--color-background-primary);
+    border-color: var(--color-text-primary);
+  }
+  .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .panel { display: flex; flex-direction: column; }
+  .panel-label { font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
+  textarea {
+    flex: 1; min-height: 220px; padding: 12px; font-size: 14px; line-height: 1.6;
+    border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg);
+    background: var(--color-background-primary); color: var(--color-text-primary);
+    font-family: var(--font-sans); resize: none; transition: border-color 0.15s;
+  }
+  textarea:focus { outline: none; border-color: var(--color-border-primary); }
+  textarea:read-only { background: var(--color-background-secondary); cursor: default; }
+  .output-area {
+    flex: 1; min-height: 220px; padding: 12px; font-size: 14px; line-height: 1.6;
+    border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg);
+    background: var(--color-background-secondary); color: var(--color-text-primary);
+    overflow-y: auto; white-space: pre-wrap; word-break: break-word;
+  }
+  .output-area.empty { color: var(--color-text-tertiary); font-style: italic; }
+  .actions { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+  .run-btn {
+    padding: 8px 20px; background: var(--color-text-primary); color: var(--color-background-primary);
+    border: none; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 500;
+    cursor: pointer; font-family: var(--font-sans); transition: opacity 0.15s;
+  }
+  .run-btn:hover { opacity: 0.85; }
+  .run-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .copy-btn {
+    padding: 8px 14px; background: transparent; color: var(--color-text-secondary);
+    border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md);
+    font-size: 13px; cursor: pointer; font-family: var(--font-sans); transition: all 0.15s;
+  }
+  .copy-btn:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+  .status { font-size: 12px; color: var(--color-text-tertiary); margin-left: auto; }
+  .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #97C459; margin-right: 5px; vertical-align: middle; }
+  .loading-dots span { animation: blink 1.2s infinite; display: inline-block; }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%,80%,100%{opacity:0.3} 40%{opacity:1} }
+  .examples { margin-top: 1rem; }
+  .examples-label { font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
+  .example-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    font-size: 12px; padding: 4px 10px; border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary);
+    color: var(--color-text-secondary); cursor: pointer; transition: all 0.15s;
+    font-family: var(--font-sans);
+  }
+  .chip:hover { border-color: var(--color-border-primary); color: var(--color-text-primary); }
+  @media (max-width: 480px) { .panels { grid-template-columns: 1fr; } }
+</style>
+
+<div class="container">
+  <div class="header">
+    <h2>Notes simplifier</h2>
+    <p>Paste your notes and transform them into a cleaner, easier-to-read format.</p>
+  </div>
+
+  <div class="toolbar" id="modes">
+    <button class="mode-btn active" data-mode="summarize">Summarize</button>
+    <button class="mode-btn" data-mode="bullets">Key bullet points</button>
+    <button class="mode-btn" data-mode="eli5">Explain simply</button>
+    <button class="mode-btn" data-mode="action">Action items</button>
+    <button class="mode-btn" data-mode="tldr">TL;DR</button>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <div class="panel-label">Your notes</div>
+      <textarea id="input" placeholder="Paste your notes, meeting transcripts, articles, or any text here…"></textarea>
+    </div>
+    <div class="panel">
+      <div class="panel-label">Simplified output</div>
+      <div class="output-area empty" id="output">Output will appear here…</div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="run-btn" id="runBtn" onclick="simplify()">Simplify</button>
+    <button class="copy-btn" id="copyBtn" onclick="copyOutput()" style="display:none">Copy</button>
+    <span class="status" id="status"></span>
+  </div>
+
+  <div class="examples">
+    <div class="examples-label">Try an example</div>
+    <div class="example-chips">
+      <div class="chip" onclick="loadExample('meeting')">Meeting transcript</div>
+      <div class="chip" onclick="loadExample('lecture')">Lecture notes</div>
+      <div class="chip" onclick="loadExample('article')">Research article</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const examples = {
+  meeting: `Team standup - April 29\n\nJohn: Finished the API integration, but there are still some edge cases with null values. Need to talk to Sarah about the schema changes before pushing to staging. Also the CI pipeline is slow.\n\nSarah: Working on the schema migration. Should be done by EOD. Also noticed some memory leak in the dashboard component - will open a ticket. Client demo is on Thursday, need to finalize slides.\n\nMike: Blocked on design assets. Waiting on Figma handoff from design team. Also the analytics dashboard isn't showing correct numbers for EU region - probably timezone bug.\n\nManager: Thursday demo is key. All hands on deck. Let's do a dry run Wednesday 3pm. Also Q2 planning doc needs to be updated - everyone add your estimates by tomorrow EOD.`,
+  lecture: `Lecture 7 - Macroeconomics: Fiscal Policy\n\nFiscal policy = govt spending + taxation decisions. Two types:\n1. Expansionary - increase spending/cut taxes during recession\n2. Contractionary - decrease spending/raise taxes during inflation\n\nMultiplier effect: initial govt spending leads to chain of consumption. MPC = marginal propensity to consume. Higher MPC = bigger multiplier.\n\nAutomatic stabilizers vs discretionary policy. Automatic: unemployment benefits, progressive taxes kick in without legislation. Discretionary: deliberate policy changes like stimulus packages.\n\nCrowding out effect - govt borrowing raises interest rates, discourages private investment. Big debate in econ.\n\nUS debt ceiling - statutory limit on how much fed govt can borrow. Political football. Budget deficit = annual shortfall. National debt = cumulative deficits.\n\nKeynesian view: spending in recession is good, multiplier > 1. Classical/supply-side: tax cuts spur growth, trickle down. Austerity argument: cut spending to restore confidence.`,
+  article: `Abstract: This paper investigates the relationship between social media usage patterns and cognitive load in young adults (18-24) across a 6-month longitudinal study. N=342 participants recruited from university populations in three cities. We measured working memory capacity, attention span, and self-reported stress levels at baseline, 3 months, and 6 months. Participants were categorized into high-use (>5hr/day), moderate-use (2-5hr/day) and low-use (<2hr/day) groups based on smartphone screen time data. Results indicate statistically significant negative correlation (r=-0.43, p<0.001) between heavy social media use and working memory performance. Attention span metrics showed a 14% decline in the high-use group over 6 months versus 2% in low-use group. Stress scores increased monotonically with usage across all time points. These findings suggest that habitual heavy social media consumption may impair executive function, though causality cannot be established from correlational data. Future work should examine intervention effects and platform-specific differences.`
+};
+
+const prompts = {
+  summarize: "Summarize the following notes in clear, concise prose. Keep it to 3-5 sentences capturing the most important points. Do not use bullet points.",
+  bullets: "Extract the key bullet points from the following notes. Be concise — each bullet should be one clear sentence. Use plain bullet points (•), no sub-bullets.",
+  eli5: "Explain the following notes in very simple, plain language as if to someone unfamiliar with the topic. Avoid jargon. Use short sentences.",
+  action: "Extract all action items, tasks, and to-dos from the following notes. Format each as a clear, actionable item starting with a verb. If there are none, say so.",
+  tldr: "Write a TL;DR for the following notes in 1-2 sentences maximum. Be direct and punchy."
+};
+
+let currentMode = 'summarize';
+let outputText = '';
+
+document.getElementById('modes').addEventListener('click', e => {
+  if (e.target.classList.contains('mode-btn')) {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+    currentMode = e.target.dataset.mode;
+  }
+});
+
+function loadExample(key) {
+  document.getElementById('input').value = examples[key];
+}
+
+async function simplify() {
+  const input = document.getElementById('input').value.trim();
+  if (!input) return;
+  const btn = document.getElementById('runBtn');
+  const out = document.getElementById('output');
+  const status = document.getElementById('status');
+  const copyBtn = document.getElementById('copyBtn');
+  btn.disabled = true;
+  out.classList.remove('empty');
+  out.innerHTML = '<span class="loading-dots"><span>.</span><span>.</span><span>.</span></span>';
+  status.textContent = 'Simplifying…';
+  copyBtn.style.display = 'none';
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: "You are a note-simplification assistant. Follow the user's instruction precisely. Be concise and clear. Do not add preamble or meta-commentary.",
+        messages: [{ role: 'user', content: `${prompts[currentMode]}\n\nNotes:\n${input}` }]
+      })
+    });
+    const data = await resp.json();
+    outputText = data.content?.map(c => c.text || '').join('\n').trim() || 'No output returned.';
+    out.textContent = outputText;
+    status.innerHTML = '<span class="dot"></span>Done';
+    copyBtn.style.display = '';
+  } catch (e) {
+    out.textContent = 'Something went wrong. Please try again.';
+    out.classList.add('empty');
+    status.textContent = 'Error';
+  }
+  btn.disabled = false;
+}
+
+function copyOutput() {
+  if (!outputText) return;
+  navigator.clipboard.writeText(outputText).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 1500);
+  });
+}
+</script>
